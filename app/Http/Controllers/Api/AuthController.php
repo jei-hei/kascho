@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Student;
-use App\Models\Admin;          // ✅ ADDED
-use App\Models\Application;    // ✅ already in your file
+use App\Models\User;
+use App\Models\Application;
+use App\Models\LoginHistory;
 use Illuminate\Http\Request;
 
 class AuthController extends Controller
@@ -15,54 +15,56 @@ class AuthController extends Controller
         $request->validate([
             "username" => "required",
             "password" => "required",
-            "campus"   => "nullable"  // ✅ CHANGED: allow null for admin
+            "campus"   => "nullable"
         ]);
 
-        // ✅ 1) TRY ADMIN LOGIN FIRST
-        $admin = Admin::where("username", $request->username)
-            ->where("password", $request->password) // plain text like your DB
-            ->first();
+        // Find user in users table by username (or email if you prefer)
+        $user = User::where('username', $request->username)
+                    ->orWhere('email', $request->username)
+                    ->first();
 
-        if ($admin) {
-            $token = $admin->createToken("admin-token")->plainTextToken;
-
-            return response()->json([
-                "status" => "success",
-                "role"   => "admin",
-                "token"  => $token,
-                "user"   => [
-                    "id"        => $admin->id,
-                    "username"  => $admin->username,
-                    "full_name" => $admin->full_name ?? "Admin",
-                ]
-            ]);
-        }
-
-        // ✅ 2) STUDENT LOGIN (YOUR ORIGINAL CODE)
-        $student = Student::where("username", $request->username)
-            ->where("password", $request->password)
-            ->where("campus", $request->campus)
-            ->first();
-
-        if (!$student) {
+        if (! $user || $user->password !== $request->password) {
             return response()->json([
                 "status" => "error",
                 "message" => "Invalid credentials"
             ], 401);
         }
 
-        $token = $student->createToken("student-token")->plainTextToken;
+        // Decide role without adding columns: treat the known admin username as admin
+        // Adjust this condition if you have multiple admin accounts (e.g., check email list)
+        $isAdmin = strtolower($user->email) === 'admin@example.com' || strtolower($user->username) === 'admin@example.com';
+
+        $role = $isAdmin ? 'admin' : 'student';
+
+        // Create token
+        $tokenName = $isAdmin ? 'admin-token' : 'student-token';
+        $token = $user->createToken($tokenName)->plainTextToken;
+
+        // Record login history
+        LoginHistory::create([
+            'user_id'     => $user->id,
+            'ip_address'  => $request->ip(),
+            'user_agent'  => $request->header('User-Agent'),
+            'logged_in_at'=> now(),
+        ]);
+
+        // Build user payload returned to frontend
+        $userPayload = [
+            "id"        => $user->id,
+            "username"  => $user->username,
+            "full_name" => $user->name ?? ($user->full_name ?? null),
+        ];
+
+        // If you seeded campus into users table (optional), include it
+        if (isset($user->campus)) {
+            $userPayload['campus'] = $user->campus;
+        }
 
         return response()->json([
             "status" => "success",
-            "role"   => "student",
+            "role"   => $role,
             "token"  => $token,
-            "user"   => [
-                "id"        => $student->id,
-                "username"  => $student->username,
-                "full_name" => $student->full_name,
-                "campus"    => $student->campus,
-            ]
+            "user"   => $userPayload
         ]);
     }
 
@@ -77,12 +79,11 @@ class AuthController extends Controller
         return response()->json(["status" => "success"]);
     }
 
-    // ✅ PROFILE METHOD (YOUR ORIGINAL CODE — NO REMOVALS)
     public function profile(Request $request)
     {
         $student = $request->user();
 
-        if (!$student) {
+        if (! $student) {
             return response()->json(["message" => "Unauthorized"], 401);
         }
 
@@ -99,8 +100,8 @@ class AuthController extends Controller
 
         return response()->json([
             "username"           => $student->username,
-            "full_name"          => $student->full_name,
-            "campus"             => $student->campus,
+            "full_name"          => $student->name ?? ($student->full_name ?? null),
+            "campus"             => $student->campus ?? null,
             "course_year"        => null,
             "active_scholarship" => $approvedNames->isEmpty()
                 ? null

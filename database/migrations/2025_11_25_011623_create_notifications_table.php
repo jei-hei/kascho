@@ -7,18 +7,20 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('notifications', function (Blueprint $table) {
-            $table->id();
-            $table->unsignedBigInteger('student_id')->nullable(); // null = broadcast to all
-            $table->string('title');
-            $table->text('body');
-            $table->enum('type', ['info','warning','action'])->default('info');
-            $table->timestamp('read_at')->nullable();
-            $table->unsignedBigInteger('created_by'); // admin id
-            $table->timestamps();
+Schema::create('notifications', function (Blueprint $table) {
+    $table->id();
+    $table->unsignedBigInteger('student_id')->nullable(); // null = broadcast
+    $table->string('title');
+    $table->text('body');
+    $table->enum('type', ['info','warning','action'])->default('info');
+    $table->timestamp('read_at')->nullable();
+    $table->unsignedBigInteger('created_by')->nullable();
+    $table->timestamps();
 
-            $table->index(['student_id', 'read_at']);
-        });
+    // ✅ Add indexes directly here
+    $table->index(['student_id', 'read_at']);
+    $table->index('type');
+});
     }
 
     public function down(): void
