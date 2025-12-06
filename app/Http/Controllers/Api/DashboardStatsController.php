@@ -10,16 +10,12 @@ use Illuminate\Support\Facades\DB;
 
 class DashboardStatsController extends Controller
 {
-    /**
-     * Cards totals
-     * expected by Vue:
-     * { scholarships, applicants, slots, approved }
-     */
+
     public function totals()
     {
         $scholarships = Scholarship::count();
 
-        // applicants = total applications (or distinct students if you prefer)
+
         $applicants = Application::count();
 
         $slots = Scholarship::sum("slots");
@@ -34,11 +30,7 @@ class DashboardStatsController extends Controller
         ]);
     }
 
-    /**
-     * Bar chart
-     * expected:
-     * { labels: [...], counts: [...] }
-     */
+
     public function applicantsPerScholarship()
     {
         $rows = Scholarship::leftJoin("applications", "scholarships.id", "=", "applications.scholarship_id")
@@ -53,11 +45,6 @@ class DashboardStatsController extends Controller
         ]);
     }
 
-    /**
-     * Pie chart
-     * expected:
-     * { approved, pending, rejected }
-     */
     public function statusDistribution()
     {
         $approved = Application::whereRaw("LOWER(status) = ?", ["approved"])->count();

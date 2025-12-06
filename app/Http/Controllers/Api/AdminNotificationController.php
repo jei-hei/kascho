@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 class AdminNotificationController extends Controller
 {
-    // POST /api/admin/notifications/broadcast
+
     public function broadcast(Request $request)
     {
         $request->validate([
@@ -30,7 +30,7 @@ class AdminNotificationController extends Controller
         return response()->json(['status'=>'success']);
     }
 
-    // POST /api/admin/notifications/student/{studentId}
+  
     public function toStudent(Request $request, $studentId)
     {
         $request->validate([

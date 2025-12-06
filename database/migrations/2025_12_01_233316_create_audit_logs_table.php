@@ -9,10 +9,10 @@ return new class extends Migration {
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id')->nullable(); // who did the action
-            $table->string('action');                          // what happened
-            $table->unsignedBigInteger('target_id')->nullable(); // which record was affected
-            $table->string('target_type')->nullable();         // model class name
+            $table->unsignedBigInteger('user_id')->nullable(); 
+            $table->string('action');
+            $table->unsignedBigInteger('target_id')->nullable();
+            $table->string('target_type')->nullable();
             $table->timestamps();
 
             $table->index(['user_id', 'target_id']);

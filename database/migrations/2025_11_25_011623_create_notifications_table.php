@@ -9,7 +9,7 @@ return new class extends Migration {
     {
 Schema::create('notifications', function (Blueprint $table) {
     $table->id();
-    $table->unsignedBigInteger('student_id')->nullable(); // null = broadcast
+    $table->unsignedBigInteger('student_id')->nullable();
     $table->string('title');
     $table->text('body');
     $table->enum('type', ['info','warning','action'])->default('info');
@@ -17,7 +17,7 @@ Schema::create('notifications', function (Blueprint $table) {
     $table->unsignedBigInteger('created_by')->nullable();
     $table->timestamps();
 
-    // ✅ Add indexes directly here
+
     $table->index(['student_id', 'read_at']);
     $table->index('type');
 });

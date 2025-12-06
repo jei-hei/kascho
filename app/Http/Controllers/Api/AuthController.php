@@ -18,7 +18,7 @@ class AuthController extends Controller
             "campus"   => "nullable"
         ]);
 
-        // Find user in users table by username (or email if you prefer)
+ 
         $user = User::where('username', $request->username)
                     ->orWhere('email', $request->username)
                     ->first();
@@ -30,17 +30,16 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // Decide role without adding columns: treat the known admin username as admin
-        // Adjust this condition if you have multiple admin accounts (e.g., check email list)
+
         $isAdmin = strtolower($user->email) === 'admin@example.com' || strtolower($user->username) === 'admin@example.com';
 
         $role = $isAdmin ? 'admin' : 'student';
 
-        // Create token
+
         $tokenName = $isAdmin ? 'admin-token' : 'student-token';
         $token = $user->createToken($tokenName)->plainTextToken;
 
-        // Record login history
+
         LoginHistory::create([
             'user_id'     => $user->id,
             'ip_address'  => $request->ip(),
@@ -48,17 +47,17 @@ class AuthController extends Controller
             'logged_in_at'=> now(),
         ]);
 
-        // Build user payload returned to frontend
+
         $userPayload = [
             "id"        => $user->id,
             "username"  => $user->username,
             "full_name" => $user->name ?? ($user->full_name ?? null),
         ];
 
-        // If you seeded campus into users table (optional), include it
-        if (isset($user->campus)) {
-            $userPayload['campus'] = $user->campus;
-        }
+        // // if seeded campus into users table (optional), include it
+        // if (isset($user->campus)) {
+        //     $userPayload['campus'] = $user->campus;
+        // }
 
         return response()->json([
             "status" => "success",

@@ -4,30 +4,25 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Notification;
-use App\Models\Student; // ✅ IMPORTANT: students table
+use App\Models\Student;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    /**
-     * STUDENT: list notifications
-     * returns broadcast + personal notifications
-     */
+
     public function index(Request $request)
     {
-        $student = $request->user(); // logged in student (Sanctum)
+        $student = $request->user();
 
-        $notifs = Notification::whereNull('student_id') // broadcast
-            ->orWhere('student_id', $student->id)       // personal
+        $notifs = Notification::whereNull('student_id')
+            ->orWhere('student_id', $student->id)
             ->orderByDesc('id')
             ->get();
 
         return response()->json($notifs);
     }
 
-    /**
-     * STUDENT: unread count badge
-     */
+
    public function unreadCount(Request $request)
 {
     $student = $request->user();
@@ -41,9 +36,7 @@ class NotificationController extends Controller
 
     return response()->json(['count' => $count]);
 }
-    /**
-     * STUDENT: mark one as read
-     */
+
     public function markRead($id, Request $request)
     {
         $student = $request->user();
@@ -60,24 +53,19 @@ class NotificationController extends Controller
         return response()->json(['status' => 'success']);
     }
 
-    /**
-     * CREATE NOTIFICATION (for testing or admin)
-     * - if username is NOT provided => broadcast to all (student_id = null)
-     * - if username provided => personal to that student
-     * NOTE: works even if you don't have admin auth
-     */
+
     public function store(Request $request)
     {
         $request->validate([
             'title'    => 'required|string',
             'body'     => 'required|string',
-            'type'     => 'required|string',  // info | warning | action
-            'username' => 'nullable|string',  // optional for broadcast
+            'type'     => 'required|string',
+            'username' => 'nullable|string',
         ]);
 
         $studentId = null;
 
-        // ✅ If username provided, find student in students table
+
         if ($request->filled('username')) {
             $student = Student::where('username', $request->username)->first();
 
@@ -92,11 +80,11 @@ class NotificationController extends Controller
         }
 
         $notif = Notification::create([
-            'student_id' => $studentId,               // null=broadcast
+            'student_id' => $studentId,
             'title'      => $request->title,
             'body'       => $request->body,
             'type'       => $request->type,
-            'created_by' => auth()->id() ?? 0,        // ✅ fallback so Postman works
+            'created_by' => auth()->id() ?? 0,      
         ]);
 
         return response()->json([

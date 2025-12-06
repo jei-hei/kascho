@@ -15,22 +15,22 @@ class InitialUsersSeeder extends Seeder
     {
         $now = Carbon::now();
 
-        // Admin user (stored in users table)
+        // admin
         DB::table('users')->insert([
             'name'       => 'Admin User',
             'email'      => 'admin@example.com',
             'username'   => 'admin@example.com',
-            'password'   => 'AdminPass123!', // plain text to match current controller logic; consider hashing
+            'password'   => 'AdminPass123!',
             'created_at' => $now,
             'updated_at' => $now,
         ]);
 
-        // Sample students (also in users table)
+        // student
         DB::table('users')->insert([
             [
                 'name'       => 'Student One',
                 'email'      => 'student1@example.com',
-                'username'   => '2023-01-0001',
+                'username'   => '230668',
                 'password'   => 'StudentPass123!',
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -38,7 +38,7 @@ class InitialUsersSeeder extends Seeder
             [
                 'name'       => 'Student Two',
                 'email'      => 'student2@example.com',
-                'username'   => '2023-01-0002',
+                'username'   => '230667',
                 'password'   => 'StudentPass123!',
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -46,7 +46,7 @@ class InitialUsersSeeder extends Seeder
             [
                 'name'       => 'Student Three',
                 'email'      => 'student3@example.com',
-                'username'   => '2023-01-0003',
+                'username'   => '230668',
                 'password'   => 'StudentPass123!',
                 'created_at' => $now,
                 'updated_at' => $now,

@@ -17,7 +17,7 @@ class ApplicationController extends Controller
                 return [
                     "id" => $a->id,
                     "scholarship_id" => $a->scholarship_id,
-                    "name" => $a->scholarship?->name,  // ✅ flatten name for Vue
+                    "name" => $a->scholarship?->name,  
                     "status" => $a->status,
                     "created_at" => $a->created_at,
                 ];

@@ -13,12 +13,12 @@ return new class extends Migration {
             $table->unsignedBigInteger('student_id');
             $table->string('student_username')->nullable();
             $table->enum('status', ['pending','approved','rejected'])->default('pending');
-            $table->timestamp('created_at')->useCurrent(); // you said no updated_at
+            $table->timestamp('created_at')->useCurrent();
             $table->index(['student_id', 'scholarship_id']);
             $table->index('status');
         });
 
-        // ✅ Add indexes for optimization
+       
 
 
 

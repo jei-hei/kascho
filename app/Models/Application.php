@@ -9,7 +9,7 @@ class Application extends Model
 {
     protected $table = "applications";
 
-    // ✅ FIX: table has no updated_at
+ 
     public $timestamps = false;
 
     protected $fillable = [
